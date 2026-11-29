@@ -653,14 +653,10 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        String textoDestinoActual = etDestination.getText().toString().trim();
-
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_save_destination, null);
         EditText etDialogAlias = dialogView.findViewById(R.id.etDialogAlias);
         Button btnCancel = dialogView.findViewById(R.id.btnDialogCancel);
         Button btnSave = dialogView.findViewById(R.id.btnDialogSave);
-
-        etDialogAlias.setText(textoDestinoActual);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setView(dialogView)
@@ -674,6 +670,9 @@ public class MainActivity extends AppCompatActivity {
 
         btnSave.setOnClickListener(v -> {
             String apodo = etDialogAlias.getText().toString().trim();
+            if (apodo.isEmpty()) {
+                apodo = etDestination.getText().toString().trim();
+            }
 
             if (apodo.length() < 3) {
                 etDialogAlias.setError("El nombre debe tener al menos 3 caracteres");
@@ -738,14 +737,14 @@ public class MainActivity extends AppCompatActivity {
 
                 // Seleccionar destino al hacer clic en el renglón/nombre
                 convertView.setOnClickListener(v -> {
-                    etDestination.setText(destino.getNombre());
-
                     String[] coords = destino.getUbicacion().split(",");
                     double lat = Double.parseDouble(coords[0]);
                     double lng = Double.parseDouble(coords[1]);
 
                     destinationPoint = new GeoPoint(lat, lng);
                     selectedRadius = destino.getRadio();
+
+                    buscarDireccionEnSegundoPlano(destinationPoint);
 
                     if (selectedRadius >= MIN_RADIUS) {
                         sbRadius.setProgress(selectedRadius - MIN_RADIUS);
